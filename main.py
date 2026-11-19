@@ -1,5 +1,5 @@
 BAZA = (0, 0)
-PRZESZKODY = [(1, 0), (0,1)]
+PRZESZKODY = [(2, 0)]
 PACZKI = {(4, 2): 3}
 LIMIT = 3
 ROZMIAR = 7
@@ -235,7 +235,7 @@ def a_star(start, cel):
                 najlepszy = osoba
         if najlepszy == cel:
             droga = trasa(rodzic, start, cel)
-            return droga
+            return droga, g[cel]
         kolejka.remove(najlepszy)
         dron = nowy_dron()
         x, y = najlepszy
@@ -253,8 +253,20 @@ def a_star(start, cel):
                 rodzic[sasiad] = najlepszy
                 g[sasiad] = kosztsasiad
     droga = trasa(rodzic, start, cel)
-    return droga
-
+    return droga, g[cel]
+def narysuj_trase(droga, koszt):
+    
+    for y in reversed(range(ROZMIAR)):
+        print()
+        for x in range(ROZMIAR):
+            if (x, y) in droga:
+                print("*", end='')
+            elif (x, y) in PRZESZKODY:
+                print("#", end='')
+            else:
+                print('.', end='')
+    
+    print( f"\n Koszt to {koszt}")
 
         
 dron = nowy_dron()
@@ -275,4 +287,6 @@ print("bateria:", dron["bateria"])
 print("paczki teraz:", dron["paczki"])
 print("dostarczone:", dron["dostarczone"])
 print("dystans:", len(dron["historia"]) - 1)
-print(a_star((0,0), (5,0)))
+print(a_star((0,0), (3,0)))
+droga, koszt = a_star((0,0), (3,0))
+narysuj_trase(droga, koszt)
