@@ -1,5 +1,5 @@
 BAZA = (0, 0)
-PRZESZKODY = [(2, 2)]
+PRZESZKODY = [(1, 0), (0,1)]
 PACZKI = {(4, 2): 3}
 LIMIT = 3
 ROZMIAR = 7
@@ -185,7 +185,7 @@ def trasa(rodzic, start, cel):
     lista = [cel]
     if cel == start:
         print("Cel to start wiec sie nie ruszam mordo")
-        return []
+        return [start]
     if cel not in rodzic:
         print("Brak trasy")
         return []
@@ -221,50 +221,42 @@ def heurestyka(start, cel):
     koszt = kosztx + koszty
     return koszt
 
-def a_start(start, cel):
+def a_star(start, cel):
     kolejka = [start]
     g = {start : 0}
     rodzic = {}
+
     while kolejka:
-        najlepsze = kolejka[0]
-        for oczekujacy in kolejka:
-            kosztoczek = g[oczekujacy] + heurestyka(oczekujacy, cel)
-            kosztnajl = g[najlepsze] + heurestyka(najlepsze, cel)
-            if kosztoczek < kosztnajl:
-                najlepsze = oczekujacy
-        
-        
-        if najlepsze == cel:
-            print(rodzic)
-            rodzic = trasa(rodzic, start, cel)
-            return rodzic
-            break
-            
-        kolejka.remove(najlepsze)
-        x, y = najlepsze
+        najlepszy = kolejka[0]
+        for osoba in kolejka:
+            kosztosoba = g[osoba] + heurestyka(osoba, cel)
+            kosztnajlepszy = g[najlepszy] + heurestyka(najlepszy, cel)
+            if kosztosoba < kosztnajlepszy:
+                najlepszy = osoba
+        if najlepszy == cel:
+            droga = trasa(rodzic, start, cel)
+            return droga
+        kolejka.remove(najlepszy)
         dron = nowy_dron()
+        x, y = najlepszy
         dron['x'] = x
         dron['y'] = y
-        sasiadzi = sasiedzi(dron)
-        for sasiad in sasiadzi.values():
-            print("NAJLEPSZE: " , najlepsze, "SASIAD: ", sasiad)
-            gsasiada = g[najlepsze] + koszt_kroku(najlepsze, sasiad)
-            print(gsasiada)
+        wynik = sasiedzi(dron)
+        for sasiad in wynik.values():
+            kosztsasiad = g[najlepszy] + koszt_kroku(sasiad, cel)
+            if sasiad in g:
+                if kosztsasiad < g[sasiad]:
+                    g[sasiad] = kosztsasiad
+                    rodzic[sasiad] = najlepszy
             if sasiad not in g:
                 kolejka.append(sasiad)
-                g[sasiad] = gsasiada
-                rodzic[sasiad] = najlepsze
-            if sasiad in g:
-                if g[sasiad] > gsasiada:
-                    g[sasiad] = gsasiada
-                    rodzic[sasiad] = najlepsze
-            
-
-    
-    rodzic = trasa(rodzic, start, cel)
-    return rodzic
+                rodzic[sasiad] = najlepszy
+                g[sasiad] = kosztsasiad
+    droga = trasa(rodzic, start, cel)
+    return droga
 
 
+        
 dron = nowy_dron()
 dron['bateria'] = 8
 if lec_do(dron, 4, 2):
@@ -283,5 +275,4 @@ print("bateria:", dron["bateria"])
 print("paczki teraz:", dron["paczki"])
 print("dostarczone:", dron["dostarczone"])
 print("dystans:", len(dron["historia"]) - 1)
-print("Krok" , koszt_kroku((3,2), (3,4)))
-print(a_start((0,0), (2,0)))
+print(a_star((0,0), (5,0)))
