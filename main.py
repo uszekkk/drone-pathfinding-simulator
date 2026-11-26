@@ -1,5 +1,5 @@
 BAZA = (0, 0)
-PRZESZKODY = [(2, 0)]
+PRZESZKODY = [(2,0)]
 PACZKI = {(4, 2): 3}
 LIMIT = 3
 ROZMIAR = 7
@@ -53,15 +53,14 @@ def lec_do(dron, cel_x, cel_y):
     if (x, y) == (cel_x, cel_y):
         print("Jestesmy juz na starcie")
         return True
-    rodzic = bfs(x, y)
-    traska = trasa(rodzic, (x, y), (cel_x, cel_y))
+
+    traska, koszt= a_star((x, y), (cel_x, cel_y))
 
     if traska == []:
         print("Brak dostępnej trasy")
         return False
 
     traska.pop(0)
-    koszt = len(traska)
     if koszt > dron["bateria"]:
         print("Za malo baterii!")
         return False
@@ -243,7 +242,7 @@ def a_star(start, cel):
         dron['y'] = y
         wynik = sasiedzi(dron)
         for sasiad in wynik.values():
-            kosztsasiad = g[najlepszy] + koszt_kroku(sasiad, cel)
+            kosztsasiad = g[najlepszy] + koszt_kroku(najlepszy, sasiad)
             if sasiad in g:
                 if kosztsasiad < g[sasiad]:
                     g[sasiad] = kosztsasiad
@@ -252,8 +251,12 @@ def a_star(start, cel):
                 kolejka.append(sasiad)
                 rodzic[sasiad] = najlepszy
                 g[sasiad] = kosztsasiad
+
     droga = trasa(rodzic, start, cel)
-    return droga, g[cel]
+    if cel not in g:
+        return droga, None
+    else:
+        return droga, g[cel]
 def narysuj_trase(droga, koszt):
     
     for y in reversed(range(ROZMIAR)):
@@ -270,7 +273,7 @@ def narysuj_trase(droga, koszt):
 
         
 dron = nowy_dron()
-dron['bateria'] = 8
+dron['bateria'] = 100
 if lec_do(dron, 4, 2):
     ile = odbierz_paczki(dron, (4, 2))
     dron['paczki'] += ile
